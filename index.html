@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#efbd7c" />
+  <title>沙地突围 · Sandline</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="arena" aria-label="沙地突围游戏场地"></canvas>
+  <div id="damage"></div>
+  <header>
+    <div class="panel health">
+      <svg class="cross" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 2H21V11H30V21H21V30H11V21H2V11H11Z"/></svg>
+      <div class="vitals">
+        <div class="row">生命值 <span><b id="hp"></b> <small id="max"></small></span></div>
+        <div id="bar"></div>
+      </div>
+    </div>
+    <div class="panel score">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 20.8 10.9 31.6 12.4 23.8 20 25.6 30.8 16 25.7 6.4 30.8 8.2 20 .4 12.4 11.2 10.9Z"/></svg>
+      <div>得分 <strong id="score"></strong></div>
+    </div>
+  </header>
+  <aside class="panel" id="guide">
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
+    <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg>鼠标瞄准</span>
+    <span><svg viewBox="0 0 24 24"><rect x="5" y="1.5" width="14" height="21" rx="7"/><path d="M5 10h14M12 2v8"/><path fill="currentColor" d="M6 9Q6 3 11 3V9Z"/></svg>左键射击</span>
+  </aside>
+  <div id="end" hidden>
+    <section class="panel" role="dialog" aria-modal="true" aria-labelledby="title">
+      <h1 id="title">游戏结束</h1>
+      <p>最终得分 <b id="total"></b></p>
+      <button id="restart">重新开始</button>
+    </section>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
