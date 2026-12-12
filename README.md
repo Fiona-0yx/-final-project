@@ -16,6 +16,8 @@
 
 请使用支持 WebGL 2 的桌面浏览器和键鼠。不要在压缩包里直接运行脚本，也不要双击 `index.html` 启动游戏。
 
+> 如果双击后窗口刷出一堆 `'xxx' 不是内部或外部命令`、`|| was unexpected at this time`，说明 `start.bat` 被存成了 Unix 换行（LF），cmd 无法解析。重新下载最新的 ZIP 即可——仓库里的 [.gitattributes](.gitattributes) 已经把 `*.bat` 固定为 CRLF。已经下载的旧文件也可以这样修：用 VS Code 打开 `start.bat`，右下角把 `LF` 点成 `CRLF` 后保存。
+
 ## 手动运行（可选）
 
 适用于 macOS、Linux 或希望手动启动的 Windows 用户。请安装 Node.js 20.19 以上的 20.x 版本，或 22.12 及以上版本。

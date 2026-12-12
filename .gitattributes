@@ -1,0 +1,5 @@
+# Windows 批处理必须是 CRLF 换行，否则 cmd.exe 会按 512 字节分块读取时吞掉字符，
+# 出现 "cho 不是内部或外部命令" 之类的报错。这条规则同时作用于 git clone
+# 和 GitHub 的 Download ZIP（按 eol 属性导出），两条路径都能拿到可用的 start.bat。
+*.bat text eol=crlf
+*.cmd text eol=crlf

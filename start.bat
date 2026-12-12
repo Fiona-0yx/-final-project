@@ -55,13 +55,19 @@ node --input-type=module -e "import 'vite'; import 'three';" >nul 2>&1
 if not errorlevel 1 goto :play
 
 :install
-echo 正在安装 Three.js 和 Vite，首次启动需要联网...
+echo.
+echo 还没有安装游戏依赖：从 GitHub 下载的压缩包里不含 node_modules 目录。
+echo 现在自动安装 Three.js 和 Vite，只需联网一次，请稍候...
+echo.
 set "NODE_USE_SYSTEM_CA=1"
 call npm.cmd ci --include=dev --include=optional --no-audit --no-fund --registry=https://registry.npmjs.org
 if errorlevel 1 (
-  echo 依赖安装失败，请检查网络连接后重新运行。
+  echo.
+  echo 依赖安装失败，请检查网络连接后重新运行；校园网或公司网络可以换手机热点再试。
   goto :failed
 )
+echo.
+echo 依赖安装完成，以后启动无需再联网。
 copy /y "package-lock.json" "node_modules\.sandline-lock" >nul
 
 :play
