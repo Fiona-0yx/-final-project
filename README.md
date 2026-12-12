@@ -20,14 +20,13 @@
 
 适用于 macOS、Linux 或希望手动启动的 Windows 用户。请安装 Node.js 20.19 以上的 20.x 版本，或 22.12 及以上版本。
 
-在项目根目录打开终端，依次执行以下命令。
+在项目根目录打开终端，执行以下命令。
 
 ```bash
-npm ci
 npm run dev
 ```
 
-打开终端中 Vite 输出的 `Local` 地址。
+从 GitHub 下载或 clone 下来的仓库不含 `node_modules`，所以首次运行会自动安装 Three.js 和 Vite（等价于先执行 `npm ci`），装好后每次启动都会直接跳过这一步。打开终端中 Vite 输出的 `Local` 地址。
 
 ## 操作与规则
 
@@ -55,6 +54,7 @@ npm run dev
 | [src/models.js](src/models.js) | 坦克和机器人的几何模型 |
 | [src/scenery.js](src/scenery.js) | 装饰物的布局数据，渲染与石头碰撞共用 |
 | [src/terrain.js](src/terrain.js) | 沙地纹理、地面标记与装饰物 |
+| [scripts/ensure-deps.mjs](scripts/ensure-deps.mjs) | `npm run dev` / `build` 前自动补装依赖 |
 | [test/game.test.js](test/game.test.js) | 游戏逻辑与碰撞边界测试 |
 
 ## 测试与构建
