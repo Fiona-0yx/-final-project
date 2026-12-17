@@ -2,38 +2,70 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#efbd7c" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#23324b" />
   <title>沙地突围 · Sandline</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="star" viewBox="0 0 32 32"><path fill="currentColor" d="M16 1 20.8 10.9 31.6 12.4 23.8 20 25.6 30.8 16 25.7 6.4 30.8 8.2 20 .4 12.4 11.2 10.9Z"/></symbol>
+    <symbol id="infinity" viewBox="0 0 40 32"><path d="M20 16C15 10 13 7 9 7C-1 7-1 25 9 25C17 25 23 7 31 7C41 7 41 25 31 25C27 25 24 21 20 16Z" fill="none" stroke="currentColor" stroke-width="4.5"/></symbol>
+    <symbol id="flag" viewBox="0 0 36 36"><path fill="currentColor" d="M4 3h4v31H4zm6 3Q16 1 23 5T34 4v18q-5 4-12 1t-12 0Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8" stroke="currentColor" stroke-width="4" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="round" viewBox="0 0 24 32"><path fill="currentColor" d="M5 17V12Q5 6 12 1q7 5 7 11v5zM5 19h14v8H5zm-1 10h16v3H4z"/></symbol>
+    <symbol id="mouse" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="1.5" width="14" height="21" rx="7"/><path d="M5 10h14M12 2v8"/></g><path fill="currentColor" d="M6 9Q6 3 11 3V9Z"/></symbol>
+  </svg>
   <canvas id="arena" aria-label="沙地突围游戏场地"></canvas>
-  <div id="damage"></div>
-  <header>
-    <div class="panel health">
-      <svg class="cross" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 2H21V11H30V21H21V30H11V21H2V11H11Z"/></svg>
-      <div class="vitals">
-        <div class="row">生命值 <span><b id="hp"></b> <small id="max"></small></span></div>
-        <div id="bar"></div>
+  <main id="home">
+    <div class="menu">
+      <div class="logo">
+        <h1 aria-label="沙地突围"><span>沙地</span><span>突围</span></h1>
+        <div class="wordmark"><i></i><svg><use href="#star"/></svg>SANDLINE<svg><use href="#star"/></svg><i></i></div>
       </div>
+      <button class="mode gold" id="endless"><svg><use href="#infinity"/></svg>无尽模式<svg><use href="#arrow"/></svg></button>
+      <button class="mode blue" id="campaign"><svg><use href="#flag"/></svg>闯关模式<svg><use href="#arrow"/></svg></button>
     </div>
-    <div class="panel score">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 20.8 10.9 31.6 12.4 23.8 20 25.6 30.8 16 25.7 6.4 30.8 8.2 20 .4 12.4 11.2 10.9Z"/></svg>
-      <div>得分 <strong id="score"></strong></div>
+    <button id="help" class="square" aria-label="玩法说明" title="玩法说明">?</button>
+    <aside id="guide" class="panel">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
+      <span><svg><use href="#mouse"/></svg>瞄准 / 射击</span>
+      <span><kbd>Q</kbd> 切换弹药</span>
+    </aside>
+  </main>
+  <div id="hud" hidden>
+    <div id="damage"></div>
+    <header>
+      <div class="panel health">
+        <svg viewBox="0 0 32 32" class="cross"><path fill="currentColor" d="M11 2H21V11H30V21H21V30H11V21H2V11H11Z"/></svg>
+        <div class="vitals">
+          <div class="row">生命值 <span><b id="hp"></b> <small id="max"></small></span></div>
+          <div id="bar"></div>
+        </div>
+      </div>
+      <div class="panel score"><svg><use href="#star"/></svg><div>得分<strong id="score"></strong></div></div>
+      <button class="square" id="pause" aria-label="暂停游戏" title="暂停 (Esc)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 3h6v18H4zm10 0h6v18h-6z"/></svg></button>
+    </header>
+    <div id="mission" class="panel"></div>
+    <div id="boss" class="panel" hidden>
+      <div class="row"><span>15 · 极寒堡垒</span><span id="phase"></span><b id="boss-hp"></b></div>
+      <div class="meter"><div id="boss-bar"></div></div>
     </div>
-  </header>
-  <aside class="panel" id="guide">
-    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
-    <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg>鼠标瞄准</span>
-    <span><svg viewBox="0 0 24 24"><rect x="5" y="1.5" width="14" height="21" rx="7"/><path d="M5 10h14M12 2v8"/><path fill="currentColor" d="M6 9Q6 3 11 3V9Z"/></svg>左键射击</span>
-  </aside>
-  <div id="end" hidden>
-    <section class="panel" role="dialog" aria-modal="true" aria-labelledby="title">
-      <h1 id="title">游戏结束</h1>
-      <p>最终得分 <b id="total"></b></p>
-      <button id="restart">重新开始</button>
+    <div id="notice" role="status"></div>
+    <footer>
+      <div class="panel" id="objective"></div>
+      <div class="panel" id="ammo">
+        <span id="normal"><kbd>1</kbd><svg><use href="#round"/></svg>普通弹 <b>∞</b></span>
+        <span id="he"><kbd>2</kbd><svg><use href="#round"/></svg>高爆弹 <b id="stock"></b></span>
+      </div>
+    </footer>
+  </div>
+  <div id="overlay" hidden>
+    <section class="dialog panel" role="dialog" aria-modal="true" aria-labelledby="title">
+      <h2 id="title"></h2>
+      <div id="content"></div>
+      <div id="actions"></div>
     </section>
   </div>
   <script type="module" src="/src/main.js"></script>

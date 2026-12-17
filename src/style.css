@@ -1,43 +1,127 @@
-* { box-sizing: border-box }
-body { margin: 0; overflow: hidden; background: #efbd7c; color: #fff; font: 700 14px "Microsoft YaHei", sans-serif; user-select: none }
-canvas, #end, #damage { position: fixed; inset: 0; width: 100%; height: 100% }
-canvas { touch-action: none; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg fill='none' stroke='%23222a36' stroke-width='3'%3E%3Ccircle cx='17' cy='17' r='10'/%3E%3Cpath d='M17 0v11m0 12v11M0 17h11m12 0h11'/%3E%3C/g%3E%3Ccircle fill='white' stroke='%23222a36' cx='17' cy='17' r='2'/%3E%3C/svg%3E") 17 17, crosshair }
-header { position: fixed; inset: clamp(14px,3vw,32px) clamp(14px,3vw,36px) auto; display: flex; justify-content: space-between; pointer-events: none }
-.panel { background: #202631f7; border: 2px solid #161a24; border-radius: 13px; box-shadow: inset 0 2px #ffffff20, 0 4px #141824, 0 7px 12px #57361c38; display: flex; align-items: center; gap: 14px; padding: 12px 18px }
-.panel svg { width: 31px; fill: #ffc540; filter: drop-shadow(0 2px #a96a1b) }
-.panel .cross { fill: #85eb88; filter: drop-shadow(0 2px #348356) }
-.vitals { width: clamp(130px,15vw,208px) }
-.row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px }
-b, strong, small { font-family: "Arial Black", Arial, sans-serif; font-weight: 900; font-variant-numeric: tabular-nums }
-b { font-size: 19px }
-small { font-size: 14px; color: #aeb6c3 }
-#bar { display: flex; gap: 3px; transform: skewX(-8deg) }
-#bar i { background: #80e986; box-shadow: inset 0 -3px #0002; height: 13px; flex: 1; border-radius: 2px }
-#bar .empty { background: #484c56 }
-.score { gap: 12px; color: #fbc34e; font-size: 13px }
-strong { display: block; line-height: 1.1; color: white; font-size: 25px; letter-spacing: 1.5px }
-aside.panel { pointer-events: none; position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); padding: 13px 20px; gap: 18px; white-space: nowrap; background: #202631ed; transition: opacity .3s }
-aside span { display: flex; align-items: center; gap: 4px }
-aside span + span { border-left: 1px solid #ffffff40; padding-left: 18px }
-aside.panel svg { width: 20px; fill: none; stroke: white; stroke-width: 2; margin-right: 3px; filter: none }
-kbd { display: inline-grid; place-items: center; background: #fffbeb; color: #252734; border-radius: 4px; width: 22px; height: 23px; font: 900 13px Arial; box-shadow: 0 2px #b7afa7 }
-kbd:last-child { margin-right: 5px }
-#damage { pointer-events: none; opacity: 0; box-shadow: inset 0 0 13vmin #e33120 }
-#end:not([hidden]) { display: grid; place-items: center; background: #16142080; backdrop-filter: blur(4px) }
-section.panel { flex-direction: column; width: min(88vw,340px); padding: 38px; gap: 22px }
-h1, p { margin: 0 }
-h1 { font-size: 36px; letter-spacing: 3px }
-p { font-size: 16px; color: #cbd1df }
-p b { font-size: 24px; color: #ffc540; margin-left: 12px }
-button { cursor: pointer; border: 0; border-radius: 8px; background: #ffc540; font: 900 18px "Microsoft YaHei",sans-serif; color: #202631; width: 100%; padding: 13px; box-shadow: 0 4px #b97421 }
-button:hover { background: #ffda74 }
-button:active { transform: translateY(3px) }
-@media (max-width: 620px) {
-  .panel { gap: 8px; padding: 8px 10px }
-  .panel svg { width: 23px }
-  .vitals { width: 112px }
-  strong { font-size: 19px }
-  aside.panel { gap: 8px; font-size: 12px; padding: 10px }
-  aside span + span { padding-left: 8px }
-  kbd { width: 16px; height: 19px; font-size: 11px }
+canvas.playing { touch-action: none; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg fill='none' stroke='%23222a36' stroke-width='3'%3E%3Ccircle cx='17' cy='17' r='10'/%3E%3Cpath d='M17 0v11m0 12v11M0 17h11m12 0h11'/%3E%3C/g%3E%3Ccircle fill='white' stroke='%23222a36' cx='17' cy='17' r='2'/%3E%3C/svg%3E") 17 17, crosshair }
+
+* { box-sizing:border-box }
+:root { --ink:#182238; --gold:#ffc53b; --edge:clamp(16px,2.5vw,36px) }
+body { margin:0; overflow:hidden; background:#efbd7c; color:white; font:700 15px "Microsoft YaHei", "PingFang SC", sans-serif; user-select:none }
+[hidden], .symbols { display:none !important }
+canvas, #home, #hud, #damage, #overlay { position:fixed; inset:0; width:100%; height:100% }
+svg { display:block; width:1.2em; height:1.2em; flex:none }
+button { cursor:pointer; border:none; font:inherit; color:inherit; transition:filter .15s, translate .15s }
+button:hover:not(:disabled) { filter:brightness(1.09); translate:0 -2px }
+button:active:not(:disabled) { translate:0 3px }
+button:focus-visible { outline:3px solid white; outline-offset:5px }
+button:disabled { cursor:default }
+h1,h2,p { margin:0 }
+#home { background:linear-gradient(0deg,#632b172c,transparent 24%) }
+.menu { width:min(37vw,65vh,600px); position:absolute; top:48%; left:7.4%; transform:translateY(-50%); display:grid; justify-items:center; gap:min(2.5vh,1.65vw); font-size:min(1vw,1.756vh,16.2px) }
+.logo { transform:rotate(-4deg) skewX(-8deg); margin-bottom:2.1em; width:100%; color:var(--ink); filter:drop-shadow(0 .42em 0 #613b3070) }
+h1 { display:flex; justify-content:center; white-space:nowrap; font-size:8.72em; letter-spacing:-.042em; line-height:1.25; color:#fffce6; font-weight:1000; -webkit-text-stroke:.105em var(--ink); paint-order:stroke fill; text-shadow:0 .054em var(--ink),.025em .086em var(--ink) }
+h1 span { position:relative }
+h1 span+span { color:#ffbf2e }
+.wordmark { text-align:center; display:flex; justify-content:center; align-items:center; gap:.53em; padding:.17em .7em .21em; margin:.36em auto 0; color:#fff8dd; font:1000 1.57em/1.2 "Arial Black", sans-serif; letter-spacing:.24em; width:89%; background:var(--ink); clip-path:polygon(0 0,100% 0,97% 50%,100% 100%,0 100%,3% 50%) }
+.wordmark i { height:3px; flex:1; background:var(--gold) }
+.wordmark svg { width:.86em; height:.86em; color:var(--gold) }
+.mode { display:flex; align-items:center; justify-content:space-between; padding:0 .98em; height:2.72em; width:82%; border:.125em solid var(--ink); border-radius:.47em; font-weight:1000; font-size:2.2em; letter-spacing:.09em; transform:skew(-6deg); box-shadow:inset 0 .13em #ffffff80,inset 0 -.21em #8526003d,0 .19em var(--ink),0 .38em .25em #6f381947 }
+.mode svg { width:1.26em; height:1.26em }
+.mode svg:last-child { width:.78em }
+.gold { background:linear-gradient(#ffda54,#ffb524); color:var(--ink) }
+.blue { background:linear-gradient(#46baff,#1373d9); color:white; box-shadow:inset 0 .13em #ffffff70,inset 0 -.21em #0751ab9c,0 .19em var(--ink),0 .38em .25em #6f381947; text-shadow:0 .08em #154693 }
+.square,.panel { background:#202a3af5; border:2px solid #141a2a; border-radius:13px; box-shadow:inset 0 2px #ffffff21,0 4px #121928,0 7px 12px #57361c38; display:flex; align-items:center; gap:14px; padding:12px 18px }
+.square { width:50px; height:50px; justify-content:center; font:900 28px Arial; padding:0; pointer-events:auto }
+#help { position:absolute; top:var(--edge); right:var(--edge) }
+#guide { position:absolute; bottom:var(--edge); left:var(--edge); border:none; background:#192436df; box-shadow:0 3px #121928; font-size:14px; border-radius:10px; padding:12px 18px; gap:16px }
+#guide span,#ammo span { display:flex; align-items:center; gap:4px; white-space:nowrap }
+#guide span+span { border-left:1px solid #ffffff4a; padding-left:16px }
+kbd { display:inline-grid; place-items:center; background:#fffbea; color:#252734; border-radius:4px; min-width:21px; height:21px; font:900 13px Arial; box-shadow:0 2px #b7afa7 }
+kbd:last-of-type { margin-right:4px }
+#guide svg { width:20px; height:20px; margin-right:2px }
+#hud { pointer-events:none }
+header,footer { position:absolute; inset:var(--edge) var(--edge) auto; display:flex; align-items:start; gap:14px }
+footer { inset:auto var(--edge) var(--edge); justify-content:space-between; align-items:end }
+#damage { pointer-events:none; box-shadow:inset 0 0 13vmin #e33120 }
+.cross { width:30px; height:30px; color:#85eb88; filter:drop-shadow(0 2px #348356) }
+.vitals { width:clamp(136px,14vw,205px) }
+.row { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:6px }
+b,strong,small { font-family:"Arial Black",Arial,sans-serif; font-weight:900; font-variant-numeric:tabular-nums }
+b { font-size:19px }
+small { font-size:14px; color:#b7c4d6 }
+#bar { display:flex; gap:3px; transform:skewX(-8deg) }
+#bar i { background:linear-gradient(to right,#80e986 var(--fill),#4b5366 var(--fill)); box-shadow:inset 0 -3px #0002; height:13px; flex:1; border-radius:2px }
+.score { margin-left:auto; gap:12px; color:#fbc34e; font-size:13px }
+.score svg { width:30px; height:30px; filter:drop-shadow(0 2px #a96a1b) }
+.score strong { display:block; line-height:1.1; color:white; font-size:24px; letter-spacing:1px }
+#pause { font-size:19px }
+#mission,#boss,#notice { position:absolute; left:50%; transform:translateX(-50%); white-space:pre }
+#mission { top:var(--edge); font-size:16px; color:#ffdb76 }
+#boss { top:var(--edge); display:block; width:min(400px,36vw); padding:10px 16px; white-space:normal }
+#mission:has(+ #boss:not([hidden])) { display:none }
+#boss b { font-size:15px }
+#phase { color:#ff9577 }
+.meter { background:#4e3649; border-radius:3px; overflow:hidden }
+#boss-bar { background:#ff494e; height:10px; transition:width .12s }
+#notice { bottom:19%; background:#182238e6; padding:10px 19px; border-radius:9px; letter-spacing:1px }
+#notice:empty { display:none }
+#ammo { padding:5px; gap:4px }
+#ammo span { padding:10px; color:#b6bfd1; border-radius:8px; gap:5px; border:2px solid transparent }
+#ammo b { min-width:29px; text-align:center }
+#ammo .active { background:#3f3d36; border-color:var(--gold); color:#ffdb68 }
+#ammo #he svg { color:#ff783f }
+#ammo svg { height:25px; width:20px }
+#overlay { display:grid; place-items:center; background:#14192d83; backdrop-filter:blur(5px); padding:20px }
+.dialog { flex-direction:column; width:min(385px,95vw); padding:34px; gap:24px; border-radius:20px; max-height:92vh; overflow:auto; background:#202a3b; text-align:center }
+h2 { font-size:clamp(24px,4vh,36px); font-weight:1000; letter-spacing:3px }
+.dialog p { font-weight:600; line-height:1.7; color:#cfd7e4 }
+.dialog b { color:#ffd05a }
+#actions { display:grid; gap:14px; width:min(100%,270px) }
+#actions button,.chapter button { border-radius:9px; padding:12px; box-shadow:inset 0 -4px #0003,0 3px #151a27; font-size:18px }
+.muted { background:#3b4a62 }
+.levels .dialog { width:min(670px,95vw) }
+.levels #content { display:grid; gap:16px; width:100% }
+.chapter { display:grid; grid-template-columns:1.3fr repeat(5,1fr); align-items:center; gap:8px }
+.chapter strong { font-family:inherit; font-size:19px }
+.desert { color:#ffbf61 }
+.grass { color:#94e475 }
+.snow { color:#93d9ff }
+.chapter button { display:flex; justify-content:center; align-items:center; gap:4px; font-family:Arial,sans-serif; height:56px; padding:0 }
+.chapter .cleared { background:#207961; color:white }
+.help .dialog { width:min(530px,95vw) }
+.help p { text-align:left; margin-bottom:10px }
+.help b { font:900 16px "Microsoft YaHei",sans-serif }
+@media (max-width:850px) {
+  :root { --edge:14px }
+  .menu { font-size:min(1.24vw,1.65vh); left:3% }
+  .mode { width:98% }
+  .panel { font-size:13px; padding:9px 12px; gap:8px }
+  .square { width:40px; height:40px }
+  #guide { font-size:12px; padding:9px 12px }
+  .vitals { width:106px }
+  .score strong { font-size:18px }
+  .cross,.score svg { width:20px }
+  #mission { font-size:13px }
+  #ammo span { padding:5px }
+  .dialog { padding:24px }
+}
+@media (max-aspect-ratio:1/1) {
+  .menu { width:70vw; left:15%; font-size:min(1.82vw,1.3vh); top:27%; gap:2vh }
+  .mode { width:76% }
+  #guide { left:50%; transform:translateX(-50%); gap:8px }
+  #guide span+span { padding-left:8px }
+  #guide kbd { min-width:15px; height:18px; font-size:11px }
+}
+@media (max-width:630px) {
+  #mission { top:94px }
+  #boss { top:94px; width:86vw }
+  footer { flex-direction:column; align-items:center; gap:10px }
+  .chapter { gap:4px }
+  .chapter button,.chapter strong { font-size:14px }
+  .dialog { padding:16px }
+  #guide { gap:5px; font-size:11px }
+  .score svg,.cross { display:none }
+  header { gap:6px }
+}
+@media (max-height:540px) {
+  .dialog { padding:15px; gap:12px }
+  .chapter button { height:38px }
+  .levels #content { gap:8px }
+  #guide { padding:6px 12px }
 }
