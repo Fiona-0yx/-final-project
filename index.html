@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#23324b" />
   <title>沙地突围 · Sandline</title>
+  <script data-offline>
+    if (location.protocol === 'file:') {
+      window.stop()
+      location.replace('./Sandline.html')
+    }
+  </script>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
@@ -18,7 +24,8 @@
     <symbol id="mouse" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="1.5" width="14" height="21" rx="7"/><path d="M5 10h14M12 2v8"/></g><path fill="currentColor" d="M6 9Q6 3 11 3V9Z"/></symbol>
   </svg>
   <canvas id="arena" aria-label="沙地突围游戏场地"></canvas>
-  <main id="home">
+  <p id="startup" role="status">正在加载沙地突围…</p>
+  <main id="home" hidden>
     <div class="menu">
       <div class="logo">
         <h1 aria-label="沙地突围"><span>沙地</span><span>突围</span></h1>
@@ -68,6 +75,12 @@
       <div id="actions"></div>
     </section>
   </div>
+  <script>
+    window.addEventListener('load', () => {
+      const status = document.getElementById('startup')
+      if (status) status.textContent = '游戏未能启动。请确认文件完整，并使用支持 WebGL 2 的浏览器或运行 Sandline.exe。'
+    })
+  </script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@ import { config as C } from './config.js'
 import { nextType } from './endless.js'
 import { bossStep } from './boss.js'
 import { hurtPlayer, launch, overlaps } from './weapons.js'
+import { moveAroundStones, pushOut } from './obstacles.js'
 
 // 从玩家沿射线与可见矩形外沿的交点生成敌人。
 export function spawn(player,view,dx,dz,type='normal') {
@@ -11,7 +12,7 @@ export function spawn(player,view,dx,dz,type='normal') {
   return {
     x:player.x+dx*scale, z:player.z+dz*scale, type, radius:unit.radius, hp:unit.health,
     reload:type === 'boss' ? C.boss.firstDelay : C.heavy.reload,
-    attack:null, turn:0, phase:0, flash:0, angle:Math.atan2(-dx,-dz),
+    attack:null, turn:0, phase:0, flash:0, angle:Math.atan2(-dx,-dz), side:dx >= 0 ? 1 : -1,
   }
 }
 
@@ -78,8 +79,12 @@ export function chase(game,view,dt) {
       if (e.attack || (visible && distance <= C[e.type].standOff)) continue
     }
     const step = Math.min(C.units[e.type].speed*game.speedScale*dt,distance)
-    e.x += dx*step/(distance || 1)
-    e.z += dz*step/(distance || 1)
+    const ux = dx/(distance || 1), uz = dz/(distance || 1)
+    if (game.map === 'desert') moveAroundStones(e,ux,uz,step)
+    else {
+      e.x += ux*step
+      e.z += uz*step
+    }
   }
 }
 
@@ -106,4 +111,6 @@ export function resolveContacts(game) {
     separate(e,player,1)
     hurtPlayer(game,C.units[e.type].damage)
   }
+  // 互相分离可能把机器人挤进石头，最后再修正一次。
+  if (game.map === 'desert') enemies.forEach(pushOut)
 }

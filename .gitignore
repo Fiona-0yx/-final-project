@@ -3,4 +3,4 @@ dist/
 .qa/
 .runtime/
 /Sandline-Windows.zip
-/Sandline.exe
+!/Sandline.exe

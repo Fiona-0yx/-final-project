@@ -7,6 +7,8 @@
     "dev": "vite",
     "prebuild": "node scripts/ensure-deps.mjs",
     "build": "vite build",
+    "postbuild": "node desktop/bundle.mjs",
+    "prebuild:exe": "node scripts/ensure-deps.mjs && node --test",
     "build:exe": "powershell.exe -NoProfile -File desktop/build.ps1",
     "preview": "vite preview",
     "test": "node --test"

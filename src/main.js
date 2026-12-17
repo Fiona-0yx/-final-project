@@ -122,4 +122,5 @@ function frame(now) {
 }
 renderer.resize(view)
 home()
+byId('startup').remove()
 requestAnimationFrame(frame)

@@ -22,10 +22,11 @@ try {
 } finally { $file.Dispose(); $digest.Dispose() }
 tar.exe -xf $archive -C $work build/native/include/WebView2.h build/native/x64/WebView2LoaderStatic.lib LICENSE.txt NOTICE.txt
 if ($LASTEXITCODE) { throw 'SDK extraction failed.' }
-node desktop/bundle.mjs
+node desktop/bundle.mjs --desktop
 if ($LASTEXITCODE) { throw 'Offline bundling failed.' }
 & "$PSScriptRoot\icon.ps1" -Destination (Join-Path $work 'tank.ico')
 & "$PSScriptRoot\compile.cmd"
 if ($LASTEXITCODE) { throw 'Windows compilation failed.' }
 Copy-Item -LiteralPath (Join-Path $work 'Sandline.exe') -Destination '.\Sandline.exe' -Force
-Get-Item -LiteralPath '.\Sandline.exe' | Select-Object FullName,Length
+Copy-Item -LiteralPath (Join-Path $work 'game.html') -Destination '.\Sandline.html' -Force
+Get-Item -LiteralPath '.\Sandline.exe', '.\Sandline.html' | Select-Object FullName,Length

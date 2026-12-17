@@ -3,3 +3,5 @@
 # 和 GitHub 的 Download ZIP（按 eol 属性导出），两条路径都能拿到可用的 start.bat。
 *.bat text eol=crlf
 *.cmd text eol=crlf
+/Sandline.exe binary
+/Sandline.html binary linguist-generated=true

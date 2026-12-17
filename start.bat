@@ -56,8 +56,7 @@ if not errorlevel 1 goto :play
 
 :install
 echo.
-echo 还没有安装游戏依赖：从 GitHub 下载的压缩包里不含 node_modules 目录。
-echo 现在自动安装 Three.js 和 Vite，只需联网一次，请稍候...
+echo Three.js + Vite - 正在安装游戏依赖，首次运行需要联网...
 echo.
 set "NODE_USE_SYSTEM_CA=1"
 call npm.cmd ci --include=dev --include=optional --no-audit --no-fund --registry=https://registry.npmjs.org

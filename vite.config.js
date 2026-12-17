@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 
 // 游戏逻辑更新时，浏览器可以复用已缓存的 Three.js。
 export default defineConfig({
+  base: './',
   build: {
     rollupOptions: {
       output: {
